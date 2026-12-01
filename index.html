@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f7a5a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Istig’for sanagich — 40 000</title>
+<style>
+:root{
+  --bg:#f6f4ee; --card:#ffffff; --ink:#1d2b24; --muted:#6b7a72; --line:#cfd8d2;
+  --accent:#1f7a5a; --accent-ink:#ffffff; --done:#1f7a5a; --warn:#b3412f;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1a15; --card:#17261f; --ink:#e8f1ec; --muted:#93a79c; --line:#2f463b;
+    --accent:#3fbf93; --accent-ink:#06261a; --done:#3fbf93; --warn:#ef8a78;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1a15; --card:#17261f; --ink:#e8f1ec; --muted:#93a79c; --line:#2f463b;
+  --accent:#3fbf93; --accent-ink:#06261a; --done:#3fbf93; --warn:#ef8a78;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  display:flex;flex-direction:column;align-items:center;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+.wrap{width:100%;max-width:480px;flex:1;display:flex;flex-direction:column;padding:14px 16px 16px;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+.day{font-size:26px;font-weight:700}
+.day small{font-size:15px;font-weight:500;color:var(--muted)}
+.total{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.sub{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:-6px;font-variant-numeric:tabular-nums}
+.grid{
+  background:var(--card);border-radius:16px;padding:12px;
+  display:grid;grid-template-columns:repeat(10,1fr);gap:7px;
+  border:1px solid var(--line);
+}
+.dot{aspect-ratio:1;border-radius:50%;border:2px solid var(--line);position:relative;overflow:hidden}
+.dot.done{background:var(--done);border-color:var(--done)}
+.dot.cur{border-color:var(--accent)}
+.dot.cur::after{content:"";position:absolute;inset:0;background:conic-gradient(var(--accent) calc(var(--p,0)*1%),transparent 0)}
+.phrase{text-align:center;font-size:17px;line-height:1.35;font-weight:600;padding:2px 8px}
+.phrase small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+.tap{
+  flex:1;min-height:150px;border:0;border-radius:24px;background:var(--accent);color:var(--accent-ink);
+  font-size:64px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .05s,box-shadow .05s;
+}
+.tap:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.tap span{font-size:15px;font-weight:500;opacity:.85}
+.tap[disabled]{opacity:.55;box-shadow:none}
+.row{display:flex;gap:10px}
+.row button{
+  flex:1;padding:13px 10px;border-radius:14px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:15px;cursor:pointer;
+}
+.row button.warn{color:var(--warn);border-color:var(--warn)}
+.setrow{display:none;gap:10px}
+.setrow.on{display:flex}
+.setrow input{flex:1;min-width:0;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;user-select:text;-webkit-user-select:text}
+.setrow button{padding:12px 16px;border-radius:14px;border:0;background:var(--accent);color:var(--accent-ink);font-size:15px;cursor:pointer}
+.link{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;padding:4px;cursor:pointer}
+.fin{text-align:center;font-size:18px;font-weight:700;color:var(--accent);display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="day"><span id="dayTxt">Kun 1</span> <small>/ 40</small></div>
+    <div class="total" id="totalTxt">0 / 40 000</div>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="sub"><span id="dayCnt">Bugun: 0 / 1 000</span><span id="left">Qoldi: 40 000</span></div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="phrase">Astag’firulloh va atubu ilayh<small>Har bir bosish = 1 marta · 10 ta bo‘lganda keyingi doiraga o‘tadi</small></div>
+  <div class="fin" id="fin">Alhamdulillah! 40 000 yakunlandi.</div>
+
+  <button class="tap" id="tap" type="button"><div id="big">0</div><span id="of">/ 10</span></button>
+
+  <div class="row">
+    <button id="undo" type="button">− 1 qaytarish</button>
+    <button id="reset" type="button">Boshidan boshlash</button>
+  </div>
+  <div class="setrow" id="setrow">
+    <input id="setin" type="number" inputmode="numeric" min="0" max="40000" placeholder="Masalan: 7245">
+    <button id="setok" type="button">Saqlash</button>
+  </div>
+  <button class="link" id="setbtn" type="button">Sonni qo‘lda kiritish</button>
+</div>
+
+<script>
+(function(){
+  var KEY="istigfor40000:n", GOAL=40000, DAY=1000;
+  var n=0;
+  try{ var s=localStorage.getItem(KEY); if(s!==null){ var v=parseInt(s,10); if(v>=0&&v<=GOAL) n=v; } }catch(e){}
+
+  var $=function(id){return document.getElementById(id)};
+  var grid=$("grid"), dots=[];
+  for(var i=0;i<100;i++){ var d=document.createElement("div"); d.className="dot"; grid.appendChild(d); dots.push(d); }
+
+  function fmt(x){ return String(x).replace(/\B(?=(\d{3})+(?!\d))/g," "); }
+  function save(){ try{ localStorage.setItem(KEY,String(n)); }catch(e){} }
+  function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+
+  function render(){
+    var finished = n>=GOAL;
+    var day = finished ? 40 : Math.floor(n/DAY)+1;
+    var inDay = finished ? DAY : n%DAY;
+    var circles = Math.floor(inDay/10);
+    var cur = inDay%10;
+
+    $("dayTxt").textContent="Kun "+day;
+    $("totalTxt").textContent=fmt(n)+" / 40 000";
+    $("dayCnt").textContent="Bugun: "+fmt(inDay)+" / 1 000";
+    $("left").textContent="Qoldi: "+fmt(GOAL-n);
+    $("bar").style.width=(n/GOAL*100)+"%";
+    $("big").textContent=finished?"✓":cur;
+    $("of").textContent=finished?"Tugadi":"/ 10";
+    $("tap").disabled=finished;
+    $("fin").style.display=finished?"block":"none";
+
+    for(var i=0;i<100;i++){
+      var el=dots[i];
+      el.className="dot"+(i<circles?" done":(i===circles&&!finished?" cur":""));
+      if(i===circles&&!finished) el.style.setProperty("--p",cur*10); else el.style.removeProperty("--p");
+    }
+  }
+
+  $("tap").addEventListener("click",function(){
+    if(n>=GOAL) return;
+    n++; save(); render();
+    if(n%DAY===0) buzz([60,40,60,40,120]);
+    else if(n%10===0) buzz([30,30,30]);
+    else buzz(12);
+  });
+
+  $("undo").addEventListener("click",function(){
+    if(n>0){ n--; save(); render(); buzz(8); }
+  });
+
+  var rt=null, rb=$("reset");
+  rb.addEventListener("click",function(){
+    if(rt){
+      clearTimeout(rt); rt=null; rb.classList.remove("warn"); rb.textContent="Boshidan boshlash";
+      n=0; save(); render(); return;
+    }
+    rb.classList.add("warn"); rb.textContent="Aniq? Yana bosing";
+    rt=setTimeout(function(){ rt=null; rb.classList.remove("warn"); rb.textContent="Boshidan boshlash"; },4000);
+  });
+
+  // Ekran o‘chib qolmasligi uchun (qo‘llab-quvvatlansa)
+  var lock=null;
+  function wake(){
+    try{ if(navigator.wakeLock && document.visibilityState==="visible"){
+      navigator.wakeLock.request("screen").then(function(l){lock=l;}).catch(function(){});
+    } }catch(e){}
+  }
+  document.addEventListener("visibilitychange",wake);
+  wake();
+
+  $("setbtn").addEventListener("click",function(){
+    var r=$("setrow"); r.classList.toggle("on");
+    if(r.classList.contains("on")){ $("setin").value=n; }
+  });
+  $("setok").addEventListener("click",function(){
+    var v=parseInt($("setin").value,10);
+    if(isNaN(v)||v<0) v=0; if(v>GOAL) v=GOAL;
+    n=v; save(); render(); $("setrow").classList.remove("on");
+  });
+
+  render();
+
+  if("serviceWorker" in navigator){
+    window.addEventListener("load",function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+  }
+})();
+</script>
+</body>
+</html>
